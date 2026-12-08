@@ -17,7 +17,6 @@ import {
   HeartHandshake,
 } from "lucide-react";
 
-// Illustrative monthly figures. These are not connected to actual monthly records.
 const monthlyData = [
   { name: "May", income: 100000, expenses: 62000 },
   { name: "June", income: 115000, expenses: 74000 },
@@ -27,27 +26,23 @@ const monthlyData = [
   { name: "October", income: 150000, expenses: 89000 },
 ];
 
-// Project targets. Raised amounts are calculated from saved contributions.
 const contributionGoals = [
   {
     id: "reserve",
     name: "Emergency Reserve Fund",
-    description:
-      "Build a safety fund for unexpected repairs and emergencies.",
+    description: "Build a safety fund for unexpected repairs and emergencies.",
     target: 800000,
   },
   {
     id: "painting",
     name: "Society Painting Project",
-    description:
-      "Help fund painting and refurbishment of shared areas.",
+    description: "Help fund painting and refurbishment of shared areas.",
     target: 200000,
   },
   {
     id: "garden",
     name: "Community Garden",
-    description:
-      "Improve shared green spaces and garden facilities.",
+    description: "Improve shared green spaces and garden facilities.",
     target: 100000,
   },
 ];
@@ -74,16 +69,15 @@ export default function Expenses() {
 
   const society = user?.society || user?.communityName || "Gandhi Colony";
 
-  const societyCode = user?.societyCode || (
-    society === "Gandhi Colony"
+  const societyCode =
+    user?.societyCode ||
+    (society === "Gandhi Colony"
       ? "GC-101"
       : society === "Shayam Nagar"
         ? "SN-202"
-        : "DV-303"
-  );
+        : "DV-303");
 
   const [expandedCard, setExpandedCard] = useState(null);
-
   const [incomeRecords, setIncomeRecords] = useState([]);
   const [expenseRecords, setExpenseRecords] = useState([]);
   const [contributionRecords, setContributionRecords] = useState([]);
@@ -94,82 +88,53 @@ export default function Expenses() {
   const [requestMessage, setRequestMessage] = useState("");
   const [requestSubmitted, setRequestSubmitted] = useState(false);
 
-  // Load all financial records from the shared data file.
+  // Load records and keep the page updated when finance data changes.
   useEffect(() => {
     const loadFinanceData = () => {
-      setIncomeRecords(
-        getSocietyMaintenanceRecords(societyCode, society)
-      );
-
-      setExpenseRecords(
-        getSocietyExpenses(societyCode, society)
-      );
-
-      setContributionRecords(
-        getSocietyContributions(societyCode, society)
-      );
+      setIncomeRecords(getSocietyMaintenanceRecords(societyCode, society));
+      setExpenseRecords(getSocietyExpenses(societyCode, society));
+      setContributionRecords(getSocietyContributions(societyCode, society));
     };
 
     loadFinanceData();
 
-    window.addEventListener(
+    const events = [
       "sociosphere_finance_updated",
-      loadFinanceData
-    );
-
-    window.addEventListener(
       "sociosphere_users_updated",
-      loadFinanceData
-    );
-
-    window.addEventListener(
       "sociosphere_contributions_updated",
-      loadFinanceData
-    );
+      "storage",
+    ];
 
-    window.addEventListener("storage", loadFinanceData);
+    events.forEach((event) =>
+      window.addEventListener(event, loadFinanceData)
+    );
 
     return () => {
-      window.removeEventListener(
-        "sociosphere_finance_updated",
-        loadFinanceData
+      events.forEach((event) =>
+        window.removeEventListener(event, loadFinanceData)
       );
-
-      window.removeEventListener(
-        "sociosphere_users_updated",
-        loadFinanceData
-      );
-
-      window.removeEventListener(
-        "sociosphere_contributions_updated",
-        loadFinanceData
-      );
-
-      window.removeEventListener("storage", loadFinanceData);
     };
   }, [societyCode, society]);
 
-  // Only Paid maintenance collections are counted.
   const totalReceived = incomeRecords
     .filter((item) => item.status === "Paid")
-    .reduce(
-      (total, item) => total + Number(item.amount || 0),
-      0
-    );
+    .reduce((total, item) => total + Number(item.amount || 0), 0);
 
-  // Only Paid expenses are counted.
   const totalExpenses = expenseRecords
     .filter((item) => item.status === "Paid")
-    .reduce(
-      (total, item) => total + Number(item.amount || 0),
-      0
-    );
+    .reduce((total, item) => total + Number(item.amount || 0), 0);
 
   const availableBalance = totalReceived - totalExpenses;
 
-  // Same reserve amount currently configured in the admin portal.
-  const reserveFundBalance =
+  const baseReserveFundBalance =
     societyCode === "SN-202" ? 390000 : 480000;
+
+  const reserveFundContributions = contributionRecords
+    .filter((record) => record.projectId === "reserve")
+    .reduce((total, record) => total + Number(record.amount || 0), 0);
+
+  const reserveFundBalance =
+    baseReserveFundBalance + reserveFundContributions;
 
   const stats = [
     {
@@ -202,25 +167,15 @@ export default function Expenses() {
     },
   ];
 
-  function toggleCard(id) {
-    setExpandedCard(expandedCard === id ? null : id);
-  }
-
   const goal = contributionGoals.find(
     (item) => item.id === selectedGoal
   );
 
-  // Calculate the actual contributions received for each project.
-  const getGoalRaisedAmount = (goalId) => {
-    return contributionRecords
+  const getGoalRaisedAmount = (goalId) =>
+    contributionRecords
       .filter((record) => record.projectId === goalId)
-      .reduce(
-        (total, record) => total + Number(record.amount || 0),
-        0
-      );
-  };
+      .reduce((total, record) => total + Number(record.amount || 0), 0);
 
-  // Submit a contribution record to the shared demo storage.
   function handleContributionRequest(event) {
     event.preventDefault();
 
@@ -228,9 +183,7 @@ export default function Expenses() {
 
     if (!Number.isFinite(amount) || amount < 100) {
       setRequestSubmitted(false);
-      setRequestMessage(
-        "Please enter a contribution amount of at least ₹100."
-      );
+      setRequestMessage("Please enter a contribution amount of at least ₹100.");
       return;
     }
 
@@ -246,11 +199,8 @@ export default function Expenses() {
         projectName: goal.name,
         amount,
         isAnonymous,
-
-        // Identity is passed only for non-anonymous contributions.
         ...(!isAnonymous && {
-          residentName:
-            user?.name || user?.fullName || "Resident",
+          residentName: user?.name || user?.fullName || "Resident",
           unit:
             user?.unitNumber ||
             user?.flatNumber ||
@@ -259,17 +209,13 @@ export default function Expenses() {
         }),
       });
 
-      // Refresh the contribution records immediately.
       setContributionRecords(
         getSocietyContributions(societyCode, society)
       );
 
       setRequestSubmitted(true);
-
       setRequestMessage(
-        isAnonymous
-          ? `Your anonymous contribution of ${formatMoney(amount)} towards ${goal.name} has been recorded in the demo. No actual payment was made.`
-          : `Your contribution of ${formatMoney(amount)} towards ${goal.name} has been recorded in the demo. No actual payment was made.`
+        `${isAnonymous ? "Your anonymous contribution" : "Your contribution"} of ${formatMoney(amount)} towards ${goal.name} has been recorded in the demo. No actual payment was made.`
       );
 
       setSelectedAmount("500");
@@ -281,39 +227,33 @@ export default function Expenses() {
     }
   }
 
-  // One shared scale makes the illustrative monthly bars comparable.
   const highestMonthlyAmount = Math.max(
-    ...monthlyData.map((item) =>
-      Math.max(item.income, item.expenses)
-    ),
+    ...monthlyData.map((item) => Math.max(item.income, item.expenses)),
     1
   );
 
-  // Only paid expenses are included in the spending graph.
   const paidExpenseRecords = expenseRecords.filter(
     (item) => item.status === "Paid"
   );
 
   const highestExpenseAmount = Math.max(
-    ...paidExpenseRecords.map((item) =>
-      Number(item.amount || 0)
-    ),
+    ...paidExpenseRecords.map((item) => Number(item.amount || 0)),
     1
   );
 
+  function toggleCard(id) {
+    setExpandedCard(expandedCard === id ? null : id);
+  }
+
   return (
     <div className="min-h-screen space-y-8 bg-slate-50 p-4 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100 sm:p-6 lg:p-8">
-
-      {/* PAGE HEADING */}
       <header className="border-b-4 border-emerald-600 pb-5">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">
           Financial Transparency
         </h1>
-
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
           Understand how society funds are collected, spent and saved.
         </p>
-
         <p className="mt-3 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
           Financial collections and expenses are shared with the society admin portal.
         </p>
@@ -338,7 +278,6 @@ export default function Expenses() {
                 <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
                   {title}
                 </p>
-
                 <Icon
                   size={23}
                   className="text-emerald-600 dark:text-emerald-400"
@@ -353,7 +292,6 @@ export default function Expenses() {
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   {description}
                 </span>
-
                 <span className="text-slate-400 dark:text-slate-500">
                   {expandedCard === id ? (
                     <ChevronUp size={18} />
@@ -374,7 +312,6 @@ export default function Expenses() {
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">
               {stats.find((item) => item.id === expandedCard)?.title}
             </h2>
-
             <button
               type="button"
               onClick={() => setExpandedCard(null)}
@@ -384,7 +321,6 @@ export default function Expenses() {
             </button>
           </div>
 
-          {/* INCOME DETAILS */}
           {expandedCard === "received" && (
             <div className="space-y-3">
               <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
@@ -403,24 +339,21 @@ export default function Expenses() {
                     className="flex flex-col justify-between gap-2 rounded-lg bg-slate-100 p-4 text-slate-900 dark:bg-slate-800 dark:text-slate-100 sm:flex-row sm:items-center"
                   >
                     <div>
-                      <span className="font-medium">
-                        Maintenance collection
-                      </span>
-
+                      <span className="font-medium">Maintenance collection</span>
                       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         {formatDate(item.date)}
                         {item.method ? ` · ${item.method}` : ""}
                       </p>
-
-                      <p className={`mt-1 text-xs font-semibold ${
-                        item.status === "Paid"
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-amber-600 dark:text-amber-400"
-                      }`}>
+                      <p
+                        className={`mt-1 text-xs font-semibold ${
+                          item.status === "Paid"
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-amber-600 dark:text-amber-400"
+                        }`}
+                      >
                         Status: {item.status || "Pending"}
                       </p>
                     </div>
-
                     <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                       {formatMoney(item.amount)}
                     </span>
@@ -435,7 +368,6 @@ export default function Expenses() {
             </div>
           )}
 
-          {/* EXPENSE DETAILS */}
           {expandedCard === "expenses" && (
             <div className="space-y-3">
               <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
@@ -457,23 +389,20 @@ export default function Expenses() {
                         <h3 className="font-semibold text-slate-900 dark:text-white">
                           {item.category}
                         </h3>
-
                         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                           {item.vendor || "Vendor not provided"}
                         </p>
-
                         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                           {formatDate(item.date)}
-                          {item.invoiceNo
-                            ? ` · Invoice: ${item.invoiceNo}`
-                            : ""}
+                          {item.invoiceNo ? ` · Invoice: ${item.invoiceNo}` : ""}
                         </p>
-
-                        <p className={`mt-2 text-xs font-semibold ${
-                          item.status === "Paid"
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-amber-600 dark:text-amber-400"
-                        }`}>
+                        <p
+                          className={`mt-2 text-xs font-semibold ${
+                            item.status === "Paid"
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : "text-amber-600 dark:text-amber-400"
+                          }`}
+                        >
                           Payment status: {item.status || "Pending"}
                         </p>
                       </div>
@@ -482,7 +411,6 @@ export default function Expenses() {
                         <span className="font-semibold text-rose-600 dark:text-rose-400">
                           {formatMoney(item.amount)}
                         </span>
-
                         <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
                           Receipt not uploaded
                         </span>
@@ -499,7 +427,6 @@ export default function Expenses() {
             </div>
           )}
 
-          {/* CALCULATED BALANCE */}
           {expandedCard === "balance" && (
             <div className="space-y-3">
               <div className="flex justify-between rounded-lg bg-slate-100 p-4 font-medium text-slate-900 dark:bg-slate-800 dark:text-slate-100">
@@ -508,19 +435,16 @@ export default function Expenses() {
                   +{formatMoney(totalReceived)}
                 </span>
               </div>
-
               <div className="flex justify-between rounded-lg bg-slate-100 p-4 font-medium text-slate-900 dark:bg-slate-800 dark:text-slate-100">
                 <span>Total paid expenses</span>
                 <span className="font-semibold text-rose-600 dark:text-rose-400">
                   -{formatMoney(totalExpenses)}
                 </span>
               </div>
-
               <div className="flex justify-between border-t border-slate-200 pt-4 font-bold text-slate-900 dark:border-slate-700 dark:text-white">
                 <span>Calculated balance</span>
                 <span>{formatMoney(availableBalance)}</span>
               </div>
-
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Calculated using the same paid collection and paid expense
                 records as the admin portal. This is not a verified bank balance.
@@ -528,29 +452,22 @@ export default function Expenses() {
             </div>
           )}
 
-          {/* RESERVE FUND */}
           {expandedCard === "reserve" && (
             <div className="space-y-3">
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                Reserve funds may be set aside for major repairs and
-                unexpected future costs.
+                Reserve funds may be set aside for major repairs and unexpected future costs.
               </p>
-
               <div className="rounded-lg bg-slate-100 p-4 dark:bg-slate-800">
                 <p className="text-sm text-slate-600 dark:text-slate-400">
                   Society emergency reserve balance
                 </p>
-
                 <p className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                   {formatMoney(reserveFundBalance)}
                 </p>
               </div>
-
               <p className="text-sm text-slate-600 dark:text-slate-300">
-                Possible uses include lift replacement, roof repairs and
-                major structural maintenance.
+                Possible uses include lift replacement, roof repairs and major structural maintenance.
               </p>
-
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 This uses the same reserve figure configured in the admin portal.
                 It is separate from the calculated balance above.
@@ -562,15 +479,12 @@ export default function Expenses() {
 
       {/* MONTHLY FINANCIAL OVERVIEW */}
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-            Monthly Financial Overview
-          </h2>
-
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Compare how much money came in and went out each month.
-          </p>
-        </div>
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          Monthly Financial Overview
+        </h2>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          Compare how much money came in and went out each month.
+        </p>
 
         <div className="mt-5 flex flex-wrap gap-5 text-sm">
           <div className="flex items-center gap-2">
@@ -579,7 +493,6 @@ export default function Expenses() {
               Income
             </span>
           </div>
-
           <div className="flex items-center gap-2">
             <span className="h-3 w-3 rounded-sm bg-rose-500" />
             <span className="font-medium text-slate-700 dark:text-slate-300">
@@ -589,108 +502,73 @@ export default function Expenses() {
         </div>
 
         <div className="mt-6 space-y-6">
-          {monthlyData.map((item) => {
-            const difference = item.income - item.expenses;
-
-            return (
-              <div key={item.name} className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-semibold text-slate-900 dark:text-white">
-                    {item.name}
-                  </h3>
-
-                  <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-                    Difference:{" "}
-                    <span className="font-semibold text-slate-900 dark:text-white">
-                      {formatMoney(difference)}
-                    </span>
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-[68px_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[90px_minmax(0,1fr)]">
-                  <span className="text-xs font-medium text-slate-600 dark:text-slate-400 sm:text-sm">
-                    Income
+          {monthlyData.map((item) => (
+            <div key={item.name} className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-semibold text-slate-900 dark:text-white">
+                  {item.name}
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
+                  Difference:{" "}
+                  <span className="font-semibold text-slate-900 dark:text-white">
+                    {formatMoney(item.income - item.expenses)}
                   </span>
-
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="h-4 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                      <div
-                        style={{
-                          width: `${
-                            (item.income / highestMonthlyAmount) * 100
-                          }%`,
-                        }}
-                        className="h-full rounded-full bg-emerald-500"
-                      />
-                    </div>
-
-                    <span className="w-24 shrink-0 text-right text-xs font-semibold text-slate-700 dark:text-slate-200 sm:w-28 sm:text-sm">
-                      {formatMoney(item.income)}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-[68px_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[90px_minmax(0,1fr)]">
-                  <span className="text-xs font-medium text-slate-600 dark:text-slate-400 sm:text-sm">
-                    Expenses
-                  </span>
-
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="h-4 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                      <div
-                        style={{
-                          width: `${
-                            (item.expenses / highestMonthlyAmount) * 100
-                          }%`,
-                        }}
-                        className="h-full rounded-full bg-rose-500"
-                      />
-                    </div>
-
-                    <span className="w-24 shrink-0 text-right text-xs font-semibold text-slate-700 dark:text-slate-200 sm:w-28 sm:text-sm">
-                      {formatMoney(item.expenses)}
-                    </span>
-                  </div>
-                </div>
+                </p>
               </div>
-            );
-          })}
+
+              {[
+                { label: "Income", amount: item.income, color: "bg-emerald-500" },
+                { label: "Expenses", amount: item.expenses, color: "bg-rose-500" },
+              ].map((bar) => (
+                <div
+                  key={bar.label}
+                  className="grid grid-cols-[68px_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[90px_minmax(0,1fr)]"
+                >
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-400 sm:text-sm">
+                    {bar.label}
+                  </span>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="h-4 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                      <div
+                        style={{
+                          width: `${(bar.amount / highestMonthlyAmount) * 100}%`,
+                        }}
+                        className={`h-full rounded-full ${bar.color}`}
+                      />
+                    </div>
+                    <span className="w-24 shrink-0 text-right text-xs font-semibold text-slate-700 dark:text-slate-200 sm:w-28 sm:text-sm">
+                      {formatMoney(bar.amount)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
 
         <div className="mt-7 grid grid-cols-1 gap-3 border-t border-slate-200 pt-5 dark:border-slate-800 sm:grid-cols-3">
-          <div className="rounded-lg bg-slate-100 p-4 dark:bg-slate-800/70">
-            <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
-              October income
-            </p>
-            <p className="mt-2 text-lg font-bold text-emerald-600 dark:text-emerald-400">
-              {formatMoney(monthlyData[5].income)}
-            </p>
-          </div>
-
-          <div className="rounded-lg bg-slate-100 p-4 dark:bg-slate-800/70">
-            <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
-              October expenses
-            </p>
-            <p className="mt-2 text-lg font-bold text-rose-600 dark:text-rose-400">
-              {formatMoney(monthlyData[5].expenses)}
-            </p>
-          </div>
-
-          <div className="rounded-lg bg-slate-100 p-4 dark:bg-slate-800/70">
-            <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
-              Difference for October
-            </p>
-            <p className="mt-2 text-lg font-bold text-slate-900 dark:text-white">
-              {formatMoney(
-                monthlyData[5].income - monthlyData[5].expenses
-              )}
-            </p>
-          </div>
+          {[
+            { label: "October income", amount: monthlyData[5].income, color: "text-emerald-600 dark:text-emerald-400" },
+            { label: "October expenses", amount: monthlyData[5].expenses, color: "text-rose-600 dark:text-rose-400" },
+            {
+              label: "Difference for October",
+              amount: monthlyData[5].income - monthlyData[5].expenses,
+              color: "text-slate-900 dark:text-white",
+            },
+          ].map((item) => (
+            <div key={item.label} className="rounded-lg bg-slate-100 p-4 dark:bg-slate-800/70">
+              <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                {item.label}
+              </p>
+              <p className={`mt-2 text-lg font-bold ${item.color}`}>
+                {formatMoney(item.amount)}
+              </p>
+            </div>
+          ))}
         </div>
 
         <p className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
-          Monthly figures are illustrative and are not connected to
-          the admin's actual monthly records yet.
+          Monthly figures are illustrative and are not connected to the admin's actual monthly records yet.
         </p>
       </section>
 
@@ -699,7 +577,6 @@ export default function Expenses() {
         <h2 className="text-xl font-bold text-slate-900 dark:text-white">
           Where Is the Money Being Spent?
         </h2>
-
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           Paid expenses recorded by the society admin.
         </p>
@@ -720,12 +597,10 @@ export default function Expenses() {
                     <span className="font-medium text-slate-800 dark:text-slate-200">
                       {item.category}
                     </span>
-
                     <span className="font-semibold text-rose-600 dark:text-rose-400">
                       {formatMoney(item.amount)}
                     </span>
                   </div>
-
                   <div className="h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div
                       style={{ width: `${percentage}%` }}
@@ -742,7 +617,6 @@ export default function Expenses() {
           <span>Total paid expenses</span>
           <span>{formatMoney(totalExpenses)}</span>
         </div>
-
         <p className="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">
           These amounts are taken from the shared admin expense records.
         </p>
@@ -757,12 +631,10 @@ export default function Expenses() {
               className="text-emerald-600 dark:text-emerald-400"
             />
           </div>
-
           <div>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
               Support Your Community
             </h2>
-
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
               Contribute towards a reserve fund or a community improvement project.
             </p>
@@ -771,11 +643,9 @@ export default function Expenses() {
 
         <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-5 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
           Contributions are optional. This is a frontend demonstration:
-          submissions are recorded for the admin to view, but no actual
-          payment is collected.
+          submissions are recorded for the admin to view, but no actual payment is collected.
         </p>
 
-        {/* SELECT GOAL */}
         <div>
           <h3 className="mb-3 font-semibold text-slate-900 dark:text-white">
             1. Choose a contribution goal
@@ -784,11 +654,7 @@ export default function Expenses() {
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
             {contributionGoals.map((item) => {
               const raised = getGoalRaisedAmount(item.id);
-
-              const progress = Math.min(
-                (raised / item.target) * 100,
-                100
-              );
+              const progress = Math.min((raised / item.target) * 100, 100);
 
               return (
                 <button
@@ -808,7 +674,6 @@ export default function Expenses() {
                   <h4 className="font-semibold text-slate-900 dark:text-white">
                     {item.name}
                   </h4>
-
                   <p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-400">
                     {item.description}
                   </p>
@@ -817,7 +682,6 @@ export default function Expenses() {
                     <span className="text-slate-500 dark:text-slate-400">
                       Amount raised
                     </span>
-
                     <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                       {Math.round(progress)}%
                     </span>
@@ -831,8 +695,7 @@ export default function Expenses() {
                   </div>
 
                   <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                    {formatMoney(raised)} of{" "}
-                    {formatMoney(item.target)}
+                    {formatMoney(raised)} of {formatMoney(item.target)}
                   </p>
                 </button>
               );
@@ -840,7 +703,6 @@ export default function Expenses() {
           </div>
         </div>
 
-        {/* CONTRIBUTION FORM */}
         <form
           onSubmit={handleContributionRequest}
           className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800 sm:p-5"
@@ -863,7 +725,6 @@ export default function Expenses() {
             >
               Amount (₹)
             </label>
-
             <input
               id="contributionAmount"
               type="number"
@@ -882,7 +743,6 @@ export default function Expenses() {
             />
           </div>
 
-          {/* ANONYMOUS OPTION */}
           <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
             <input
               type="checkbox"
@@ -894,12 +754,10 @@ export default function Expenses() {
               }}
               className="mt-1 h-4 w-4 accent-emerald-600"
             />
-
             <span>
               <span className="block text-sm font-semibold text-slate-900 dark:text-white">
                 Make my contribution anonymous
               </span>
-
               <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">
                 Your name and flat number will not be saved with this contribution.
                 The admin will see it as Anonymous.
@@ -911,11 +769,9 @@ export default function Expenses() {
             <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
               Your contribution
             </p>
-
             <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
               {formatMoney(Number(selectedAmount) || 0)}
             </p>
-
             <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
               {isAnonymous
                 ? "Your identity will not be included in the saved contribution record."
@@ -945,7 +801,6 @@ export default function Expenses() {
         </form>
       </section>
 
-      {/* FOOTER */}
       <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
         SocioSphere financial transparency demonstration. Actual collections,
         expenses, balances and reserve funds must be connected to verified

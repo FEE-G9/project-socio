@@ -188,10 +188,20 @@ const ManageFees = () => {
   // Reserve and balance calculations
   const netMonthlyCashflow = totalCollected - totalSpent;
 
-  const reserveFundBalance = adminSocietyCode === 'SN-202'
-    ? 390000
-    : 480000;
+  // Existing reserve amount.
+const baseReserveFundBalance =
+  adminSocietyCode === 'SN-202' ? 390000 : 480000;
 
+// Add contributions specifically made towards the Emergency Reserve Fund.
+const reserveFundContributions = contributions
+  .filter(item => item.projectId === 'reserve')
+  .reduce(
+    (total, item) => total + Number(item.amount || 0),
+    0
+  );
+
+const reserveFundBalance =
+  baseReserveFundBalance + reserveFundContributions;
   // Contribution calculations
   // Contributions are kept separate from maintenance and expenses.
   const totalContributions = contributions.reduce(
