@@ -103,7 +103,7 @@ export default function SocioBot() {
         aria-controls="sociobot-panel"
         aria-label={open ? "Close SocioBot" : "Open SocioBot"}
         title="Ask SocioBot AI"
-        className="fixed bottom-[212px] right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-xl transition-all duration-200 hover:scale-105 hover:from-emerald-500 hover:to-teal-500 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 sm:bottom-[152px] sm:right-6"
+        className="fixed bottom-[calc(212px+env(safe-area-inset-bottom))] right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-xl transition-all duration-200 hover:scale-105 hover:from-emerald-500 hover:to-teal-500 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 sm:right-6 md:bottom-[152px]"
       >
         {open ? <X size={24} /> : <Bot size={24} />}
         {!open && (

@@ -61,13 +61,13 @@ export default function GroupChat() {
       <button
         onClick={() => setOpen((previous) => !previous)}
         aria-label="Open Community Chat"
-        className="fixed bottom-36 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-purple-600 text-white shadow-xl transition-all duration-200 hover:scale-105 hover:bg-purple-700 active:scale-95 focus:outline-none focus:ring-4 focus:ring-purple-400/40 sm:bottom-20 sm:right-6"
+        className="fixed bottom-[calc(9rem+env(safe-area-inset-bottom))] right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-purple-600 text-white shadow-xl transition-all duration-200 hover:scale-105 hover:bg-purple-700 active:scale-95 focus:outline-none focus:ring-4 focus:ring-purple-400/40 sm:right-6 md:bottom-20"
       >
         {open ? <X size={24} /> : <MessageSquare size={24} />}
       </button>
 
       {open && (
-        <div className="fixed bottom-[212px] right-4 z-50 flex h-[min(480px,calc(100dvh-14rem))] w-96 max-w-[calc(100vw-2rem)] flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl transition-all dark:border-slate-800 dark:bg-slate-900 sm:bottom-36 sm:right-6">
+        <div className="fixed bottom-[calc(212px+env(safe-area-inset-bottom))] right-4 z-50 flex h-[min(480px,calc(100dvh-14rem))] w-96 max-w-[calc(100vw-2rem)] flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl transition-all dark:border-slate-800 dark:bg-slate-900 sm:right-6 md:bottom-36">
           <div className="flex items-center justify-between rounded-t-2xl border-b border-slate-200 bg-purple-600 px-4 py-3 text-white dark:border-slate-800">
             <div className="flex items-center gap-2">
               <MessageSquare size={18} />

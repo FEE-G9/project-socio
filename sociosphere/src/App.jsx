@@ -36,6 +36,7 @@ import Members from "./pages/authority/Members";
 import ManageEmergency from "./pages/authority/ManageEmergency";
 import ManageFees from "./pages/authority/ManageFees";
 import AuthorityProfile from "./pages/authority/AuthorityProfile";
+import ManageEvents from "./pages/authority/ManageEvents";
 
 import { useAuth } from "./context/AuthContext";
 import RedAlertOverlay from "./components/ui/RedAlertOverlay";
@@ -94,6 +95,7 @@ function App() {
           <Route path="members" element={<Members />} />
           <Route path="emergency" element={<ManageEmergency />} />
           <Route path="fees" element={<ManageFees />} />
+          <Route path="events" element={<ManageEvents />} />
           <Route path="expenses" element={<Navigate to="/authority/fees" replace />} />
           <Route path="profile" element={<AuthorityProfile />} />
           <Route path="faqs" element={<Navigate to="/authority/home" replace />} />
