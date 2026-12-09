@@ -58,17 +58,6 @@ const AuthorityLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAuthenticated, logout } = useAuth();
-
-  // Route protection: redirect unauthenticated visitors to login
-  if (!user || !isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
-
-  // Role protection: redirect non-authority residents to citizen home
-  const isAuthority = user?.role === "authority" || user?.type === "member";
-  if (!isAuthority) {
-    return <Navigate to="/citizen/home" replace />;
-  }
   const weather = useWeather();
 
   const adminSociety = user?.society || user?.communityName || 'Gandhi Colony';
@@ -85,8 +74,12 @@ const AuthorityLayout = () => {
   );
   const [welcomeReady, setWelcomeReady] = useState(false);
 
+  const canRenderAuthority = Boolean(
+    user && isAuthenticated && (user?.role === "authority" || user?.type === "member")
+  );
+
   useEffect(() => {
-    if (showWelcome) {
+    if (showWelcome && canRenderAuthority) {
       sessionStorage.removeItem("sociosphere_show_welcome");
       const animationTimer = window.setTimeout(() => {
         setWelcomeReady(true);
@@ -94,7 +87,7 @@ const AuthorityLayout = () => {
 
       return () => window.clearTimeout(animationTimer);
     }
-  }, [showWelcome]);
+  }, [showWelcome, canRenderAuthority]);
 
   useEffect(() => {
     const loadData = () => {
@@ -186,6 +179,17 @@ const AuthorityLayout = () => {
     navigate("/login");
   };
 
+  // Route protection: redirect unauthenticated visitors to login
+  if (!user || !isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  // Role protection: redirect non-authority residents to citizen home
+  const isAuthority = user?.role === "authority" || user?.type === "member";
+  if (!isAuthority) {
+    return <Navigate to="/citizen/home" replace />;
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <AdminSOSReceiver />
@@ -203,9 +207,9 @@ const AuthorityLayout = () => {
       <div className="flex">
         <Sidebar links={links} />
 
-        <main className="min-w-0 flex-1 pb-20 md:pb-0">
+        <main className="min-w-0 flex-1 pb-24 md:pb-0">
           {/* DECORATIVE TOP STATUS BAR & MARQUEE TICKER */}
-          <div className="border-b border-slate-200/80 bg-white/70 px-6 py-2.5 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D1524]/70 sm:px-8 lg:px-10">
+          <div className="border-b border-slate-200/80 bg-white/70 px-4 py-2.5 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D1524]/70 sm:px-6 lg:px-10">
             <div className="mx-auto flex max-w-[1440px] flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
               
               {/* Weather & Society Badge */}
@@ -245,7 +249,7 @@ const AuthorityLayout = () => {
             </div>
           </div>
 
-          <div className="mx-auto max-w-[1440px] px-6 py-6 sm:px-8 lg:px-10">
+          <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 sm:py-6 lg:px-10">
             <ScrollReveal key={location.pathname} className="w-full">
               <Outlet />
             </ScrollReveal>

@@ -481,7 +481,7 @@ const ManageFees = () => {
             {/* Collections Table */}
             <Card className="p-0 overflow-hidden border-slate-200 dark:border-slate-800">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="min-w-[720px] w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                       <th className="py-3 px-4 font-bold">Resident / Unit</th>
@@ -638,7 +638,7 @@ const ManageFees = () => {
             {/* Expenses Table */}
             <Card className="p-0 overflow-hidden border-slate-200 dark:border-slate-800">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="min-w-[720px] w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
                       <th className="py-3 px-4 font-bold">Category & Vendor</th>
@@ -887,7 +887,7 @@ const ManageFees = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Apartment / Unit *
@@ -979,7 +979,7 @@ const ManageFees = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Expenditure Category
@@ -1015,7 +1015,7 @@ const ManageFees = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Invoice / Bill Number

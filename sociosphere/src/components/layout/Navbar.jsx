@@ -112,13 +112,13 @@ const Navbar = ({
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md transition-colors duration-200 dark:border-slate-800 dark:bg-slate-950/95">
 
-      <div className="mx-auto flex h-16 items-center justify-between pr-4 sm:pr-6 lg:pr-8">
+      <div className="mx-auto flex h-16 w-full min-w-0 items-center justify-between pr-3 sm:pr-6 lg:pr-8">
 
         {/* BRAND */}
         {showBrand && (
           <button
             onClick={() => navigate("/")}
-            className="group flex items-center gap-2 md:w-[260px] md:justify-center"
+            className="group flex min-w-0 items-center gap-2 px-4 md:w-[260px] md:justify-center md:px-0"
             aria-label="Go to home"
           >
             <img
@@ -127,7 +127,7 @@ const Navbar = ({
               className="h-10 w-10 object-contain transition-transform duration-200 group-hover:scale-105"
             />
 
-            <span className="text-lg font-bold text-slate-900 dark:text-white">
+            <span className="truncate text-lg font-bold text-slate-900 dark:text-white">
               Socio
               <span className="text-emerald-600">
                 Sphere
@@ -409,6 +409,7 @@ const Navbar = ({
           }
           className="rounded-xl p-2 text-slate-600 transition-all duration-200 hover:scale-105 hover:bg-slate-100 md:hidden dark:text-slate-300 dark:hover:bg-slate-800"
           aria-label="Toggle menu"
+          aria-expanded={mobileOpen}
         >
           {mobileOpen ? (
             <X size={22} />
@@ -420,7 +421,7 @@ const Navbar = ({
 
       {/* MOBILE MENU */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-950 md:hidden">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-950 md:hidden">
 
           <nav className="space-y-2">
 
@@ -445,7 +446,7 @@ const Navbar = ({
                   <Globe size={14} className="text-emerald-500" />
                   <span>Language / भाषा</span>
                 </div>
-                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                <span className="max-w-[11rem] truncate text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                   {currentLanguageObj?.flag} {getLanguageLabel(currentLanguageObj)}
                 </span>
               </div>

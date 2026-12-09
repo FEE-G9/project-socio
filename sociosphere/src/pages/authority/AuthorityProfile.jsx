@@ -177,7 +177,7 @@ const AuthorityProfile = () => {
     <div className={`space-y-8 pb-8 ${theme === "dark" ? "theme-dark" : "theme-light"}`}>
       {/* ==================== SAVE SUCCESS TOAST ==================== */}
       {showSaveSuccess && (
-        <div className="fixed top-4 right-4 z-50 animate-slide-in-right">
+        <div className="fixed left-4 right-4 top-4 z-50 animate-slide-in-right sm:left-auto sm:max-w-md">
           <div className="flex items-center gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 shadow-lg backdrop-blur-sm">
             <CheckCircle2 size={18} className="text-emerald-500" />
             <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">

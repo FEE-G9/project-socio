@@ -8,7 +8,8 @@ body {
 }
 
 .landing-shell {
-  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
   background: #070b14;
   color: #f8fafc;
   font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont,
@@ -185,7 +186,7 @@ body {
   position: relative;
 
   min-height: 760px;
-  height: 100vh;
+  min-height: max(760px, 100svh);
 
   overflow: hidden;
 
@@ -455,7 +456,7 @@ body {
   }
 
   .landing-hero {
-    min-height: 700px;
+    min-height: 100svh;
   }
 
   .hero-content {
@@ -472,7 +473,22 @@ body {
 @media (max-width: 550px) {
 
   .landing-header {
-    padding: 0 18px;
+    height: 72px;
+    padding: 0 14px;
+  }
+
+  .brand-wrap {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .brand-wrap img {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .brand-text {
+    font-size: 18px;
   }
 
   .brand-tagline {
@@ -483,12 +499,29 @@ body {
     display: none;
   }
 
+  .header-actions {
+    gap: 6px;
+  }
+
+  .language-btn {
+    width: 52px;
+    max-width: 52px;
+    padding: 6px 0;
+    font-size: 11px;
+  }
+
+  .signup-btn {
+    padding: 9px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
   .hero-content {
-    padding: 120px 22px 50px;
+    padding: 104px 22px 44px;
   }
 
   .hero-title {
-    font-size: 43px;
+    font-size: clamp(2.35rem, 12vw, 2.7rem);
     letter-spacing: -2px;
   }
 
@@ -498,14 +531,36 @@ body {
 
   .cta-row {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    max-width: 360px;
   }
 
   .primary-cta,
   .secondary-cta {
-    width: auto;
+    width: 100%;
+    justify-content: center;
   }
 
+}
+
+@media (max-width: 380px) {
+  .landing-header {
+    padding: 0 10px;
+  }
+
+  .language-btn {
+    display: none;
+  }
+
+  .hero-content {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .hero-label {
+    font-size: 10px;
+    letter-spacing: 1.15px;
+  }
 }
 
 /* =========================

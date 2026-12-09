@@ -112,8 +112,8 @@ const Issues = () => {
     <div className="space-y-8 pb-12">
       {/* Header Info */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Issue Management</h1>
             <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
               <Building2 size={13} />
@@ -125,14 +125,14 @@ const Issues = () => {
           </div>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Track and resolve complaints raised by citizens in {adminSociety}.</p>
         </div>
-        <div className="flex items-center gap-4 border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/90 rounded-xl px-3 py-1.5 focus-within:border-emerald-500 transition-colors">
+        <div className="flex w-full items-center gap-4 border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/90 rounded-xl px-3 py-1.5 transition-colors focus-within:border-emerald-500 sm:w-auto">
           <Search size={16} className="text-slate-400 dark:text-slate-500" />
           <input 
             type="text" 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search issues..." 
-            className="bg-transparent border-none outline-none text-sm w-48 text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+            className="w-full bg-transparent border-none text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-200 dark:placeholder:text-slate-500 sm:w-48"
           />
         </div>
       </div>

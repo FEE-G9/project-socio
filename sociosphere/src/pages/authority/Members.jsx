@@ -767,7 +767,7 @@ const Members = () => {
             </div>
 
             {/* DETAILS GRID */}
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
                 <span className="text-xs font-semibold text-slate-400">Block & Flat</span>
                 <p className="font-bold text-slate-900 dark:text-slate-100 mt-1 flex items-center gap-1.5">
