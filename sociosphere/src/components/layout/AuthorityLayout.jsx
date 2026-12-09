@@ -17,7 +17,8 @@ import {
   CloudLightning,
   Snowflake,
   CloudFog,
-  CloudSun
+  CloudSun,
+  CalendarDays,
 } from "lucide-react";
 
 import Navbar from "./Navbar";
@@ -168,6 +169,11 @@ const AuthorityLayout = () => {
       icon: Wallet,
     },
     {
+      label: "Manage Events",
+      href: "/authority/events",
+      icon: CalendarDays,
+    },
+    {
       label: "Admin Profile",
       href: "/authority/profile",
       icon: User,
@@ -209,6 +215,7 @@ const AuthorityLayout = () => {
 
         <main className="min-w-0 flex-1 pb-24 md:pb-0">
           {/* DECORATIVE TOP STATUS BAR & MARQUEE TICKER */}
+          {location.pathname !== "/authority/events" && (
           <div className="border-b border-slate-200/80 bg-white/70 px-4 py-2.5 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D1524]/70 sm:px-6 lg:px-10">
             <div className="mx-auto flex max-w-[1440px] flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
               
@@ -248,6 +255,7 @@ const AuthorityLayout = () => {
 
             </div>
           </div>
+          )}
 
           <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 sm:py-6 lg:px-10">
             <ScrollReveal key={location.pathname} className="w-full">
@@ -257,7 +265,7 @@ const AuthorityLayout = () => {
         </main>
       </div>
 
-      <BottomNav links={links.slice(0, 5)} />
+      <BottomNav links={links} />
 
       {showWelcome && (
         <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-md">

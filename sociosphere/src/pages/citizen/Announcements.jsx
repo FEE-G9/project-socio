@@ -6,40 +6,24 @@ import {
   Bell,
   Building2,
   BellRing,
-  CalendarPlus,
   UserPlus
 } from 'lucide-react';
 import { getAnnouncements } from '../../data/mockAnnouncements';
 import { useAuth } from '../../context/AuthContext';
-
-const EVENT_REGISTRATION_KEY = 'sociosphere_event_registrations';
-const calendarStamp = (date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-const escapeCalendarText = (value = '') => value.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-
-const exportCalendarEvent = (event) => {
-  const startsAt = new Date(event.date);
-  const endsAt = new Date(startsAt.getTime() + 60 * 60 * 1000);
-  const file = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SocioSphere//Community Events//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:${event.id}@sociosphere`, `DTSTAMP:${calendarStamp(new Date())}`, `DTSTART:${calendarStamp(startsAt)}`, `DTEND:${calendarStamp(endsAt)}`, `SUMMARY:${escapeCalendarText(event.title)}`, `DESCRIPTION:${escapeCalendarText(event.content || 'Community event')}`, 'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', `DESCRIPTION:Reminder: ${escapeCalendarText(event.title)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([file], { type: 'text/calendar;charset=utf-8' }));
-  link.download = `${event.title.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'community-event'}.ics`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(link.href);
-};
+import { belongsToSociety, getEventRegistrations, googleCalendarUrl, toggleEventRegistration } from '../../utils/events';
 
 const Announcements = ({ eventsOnly = false }) => {
   const { user } = useAuth();
   const userSociety = user?.society || user?.communityName || 'Gandhi Colony';
   const userSocietyCode = user?.societyCode || (
     userSociety === 'Gandhi Colony' ? 'GC-101' :
-    userSociety === 'Shayam Nagar' ? 'SN-202' : 'DV-303'
+    userSociety === 'Shayam Nagar' ? 'SN-202' : userSociety === 'Dalima Vihar' ? 'DV-303' : ''
   );
 
   const [announcements, setAnnouncements] = useState([]);
   const [reminderIds, setReminderIds] = useState([]);
-  const [registrations, setRegistrations] = useState([]);
+  const [registrations, setRegistrations] = useState(getEventRegistrations);
+  const [registrationError, setRegistrationError] = useState('');
   const attendeeId = user?.id || user?.email || 'guest';
   const reminderStorageKey = `sociosphere_event_reminders_${attendeeId}`;
 
@@ -62,7 +46,7 @@ const Announcements = ({ eventsOnly = false }) => {
   useEffect(() => {
     const loadEventPreferences = () => {
       try { setReminderIds(JSON.parse(localStorage.getItem(reminderStorageKey) || '[]')); } catch { setReminderIds([]); }
-      try { setRegistrations(JSON.parse(localStorage.getItem(EVENT_REGISTRATION_KEY) || '[]')); } catch { setRegistrations([]); }
+      setRegistrations(getEventRegistrations());
     };
     loadEventPreferences();
     window.addEventListener('sociosphere_data_updated', loadEventPreferences);
@@ -80,19 +64,10 @@ const Announcements = ({ eventsOnly = false }) => {
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [announcements, reminderIds]);
 
-  const toggleReminder = async (eventId) => {
-    const next = reminderIds.includes(eventId) ? reminderIds.filter((id) => id !== eventId) : [...reminderIds, eventId];
-    setReminderIds(next);
-    localStorage.setItem(reminderStorageKey, JSON.stringify(next));
-    if (!reminderIds.includes(eventId) && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
-  };
-
-  const toggleRegistration = (event) => {
-    const alreadyRegistered = registrations.some((registration) => registration.eventId === event.id && registration.attendeeId === attendeeId);
-    const next = alreadyRegistered ? registrations.filter((registration) => !(registration.eventId === event.id && registration.attendeeId === attendeeId)) : [...registrations, { eventId: event.id, attendeeId, attendeeName: user?.name || 'Community resident', registeredAt: new Date().toISOString() }];
-    setRegistrations(next);
-    localStorage.setItem(EVENT_REGISTRATION_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event('sociosphere_data_updated'));
+  const updateRegistration = (event, action) => {
+    const result = toggleEventRegistration(event, user, action);
+    setRegistrationError(result.success ? '' : result.error);
+    if (result.success) setRegistrations(result.registrations);
   };
 
   const getCategoryColor = (cat) => {
@@ -104,10 +79,7 @@ const Announcements = ({ eventsOnly = false }) => {
     }
   };
 
-  const societyAnnouncements = announcements.filter(a => 
-    (a.society && a.society.toLowerCase() === userSociety.toLowerCase()) ||
-    (userSociety === 'Gandhi Colony' && (!a.society || a.colonyId === 'colony-1' || a.societyCode === 'GC-101'))
-  );
+  const societyAnnouncements = announcements.filter(a => belongsToSociety(a, userSociety, userSocietyCode));
 
   const visibleAnnouncements = societyAnnouncements.filter((announcement) => eventsOnly ? announcement.category === 'Event' : announcement.category !== 'Event');
 
@@ -135,10 +107,13 @@ const Announcements = ({ eventsOnly = false }) => {
       </div>
 
       <div className="space-y-4 max-w-4xl">
+        {registrationError && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">{registrationError}</p>}
         {visibleAnnouncements.map(ann => {
           const isEvent = ann.category === 'Event';
           const registered = registrations.some((registration) => registration.eventId === ann.id && registration.attendeeId === attendeeId);
           const registrationCount = registrations.filter((registration) => registration.eventId === ann.id).length;
+          const full = Number.isInteger(ann.capacity) && ann.capacity > 0 && registrationCount >= ann.capacity;
+          const calendarUrl = isEvent ? googleCalendarUrl(ann) : null;
           return (
           <div key={ann.id} className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0D1524] overflow-hidden shadow-sm hover:shadow-md transition-shadow">
             <div className="p-5 sm:p-6">
@@ -166,11 +141,16 @@ const Announcements = ({ eventsOnly = false }) => {
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
                 {ann.content}
               </p>
+              {isEvent && <p className="mb-4 text-sm text-slate-600 dark:text-slate-300">{new Date(ann.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}{ann.endDate ? ` – ${new Date(ann.endDate).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}` : ''}{ann.location ? ` · ${ann.location}` : ''}</p>}
 
               {isEvent && (
                 <div className="mb-5 rounded-xl border border-violet-100 bg-violet-50/60 p-3 dark:border-violet-500/20 dark:bg-violet-500/5">
-                  <div className="mb-3 flex items-center justify-between gap-3"><p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{registrationCount} {registrationCount === 1 ? 'resident is' : 'residents are'} joining</p><span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Calendar reminder: 1 day before</span></div>
-                  <div className="flex flex-wrap gap-2"><button onClick={() => toggleRegistration(ann)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold text-white transition ${registered ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-violet-600 hover:bg-violet-500'}`}><UserPlus size={14} /> {registered ? 'Registered' : 'Register / volunteer'}</button><button onClick={() => exportCalendarEvent(ann)} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-50 dark:border-emerald-500/25 dark:bg-slate-900 dark:text-emerald-400"><CalendarPlus size={14} /> Add to calendar</button><button onClick={() => toggleReminder(ann.id)} className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition ${reminderIds.includes(ann.id) ? 'border-violet-200 bg-violet-100 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}`}><BellRing size={14} /> {reminderIds.includes(ann.id) ? 'Reminder set' : 'Set reminder'}</button></div>
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><p className="text-xs font-semibold text-slate-600 dark:text-slate-300">{registrationCount} {registrationCount === 1 ? 'resident is' : 'residents are'} joining{ann.capacity ? ` · ${Math.max(0, ann.capacity - registrationCount)} of ${ann.capacity} seats available` : ''}</p></div>
+                  <div className="flex flex-wrap gap-2">
+                    <button onClick={() => updateRegistration(ann, 'register')} disabled={registered || full} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold text-white transition disabled:cursor-not-allowed ${registered ? 'bg-emerald-600' : 'bg-violet-600 hover:bg-violet-500 disabled:opacity-50'}`}><UserPlus size={14} /> {registered ? 'Registered' : full ? 'Event full' : 'Register / volunteer'}</button>
+                    {registered && <button type="button" onClick={() => updateRegistration(ann, 'cancel')} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-50 dark:border-rose-500/30 dark:bg-slate-900 dark:text-rose-400">Cancel registration</button>}
+                    {calendarUrl && <a href={calendarUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"><BellRing size={14} /> Set reminder</a>}
+                  </div>
                 </div>
               )}
 

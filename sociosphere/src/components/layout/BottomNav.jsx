@@ -14,7 +14,7 @@ const BottomNav = ({ links = [] }) => {
         md:hidden
       "
     >
-      <div className="mx-auto flex max-w-md items-center justify-start gap-1 overflow-x-auto overscroll-x-contain scroll-smooth sm:justify-around">
+      <div className="mx-auto flex max-w-md items-center justify-start gap-1 overflow-x-auto overscroll-x-contain scroll-smooth">
         {links.map((link) => {
           const Icon = link.icon;
 
