@@ -270,7 +270,7 @@ const SignUp = () => {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#071410] text-white">
+    <div className="relative min-h-[100dvh] overflow-x-clip bg-[#071410] text-white">
       {/* BACKGROUND VIDEO */}
       <video
         className="fixed inset-0 h-full w-full object-cover"
@@ -286,8 +286,8 @@ const SignUp = () => {
       <div className="fixed inset-0 bg-gradient-to-r from-[#03100b]/95 via-[#061a12]/80 to-[#03100b]/90" />
 
       {/* NAVBAR */}
-      <nav className="relative z-10 flex h-[85px] items-center justify-between px-[7%]">
-        <Link to="/" className="flex items-center gap-3">
+      <nav className="relative z-10 flex h-[72px] items-center justify-between px-4 sm:h-[85px] sm:px-[7%]">
+        <Link to="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <div className="text-4xl">
             <img
               src="/logo_main.png"
@@ -297,11 +297,11 @@ const SignUp = () => {
           </div>
 
           <div>
-            <h2 className="text-[27px] font-bold tracking-tight">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-[27px]">
               Socio<span className="text-[#64d984]">Sphere</span>
             </h2>
 
-            <p className="text-[11px] text-white/60">
+            <p className="hidden text-[11px] text-white/60 sm:block">
               One Community. Everything Connected.
             </p>
           </div>
@@ -309,7 +309,7 @@ const SignUp = () => {
       </nav>
 
       {/* MAIN CONTENT */}
-      <main className="relative z-10 flex min-h-[calc(100vh-85px)] items-center justify-between gap-12 px-[8%] pb-12">
+      <main className="relative z-10 flex min-h-[calc(100dvh-72px)] items-center justify-between gap-12 px-4 py-6 sm:min-h-[calc(100dvh-85px)] sm:px-[8%] sm:pb-12 lg:py-0">
         {/* LEFT SIDE BRANDING */}
         <section className="hidden lg:block max-w-[480px]">
           <div className="mb-6 h-1 w-[75px] rounded-full bg-[#63dc85]" />
@@ -346,7 +346,7 @@ const SignUp = () => {
         </section>
 
         {/* RIGHT SIDE SIGN UP CARD */}
-        <section className="w-full max-w-[620px] rounded-3xl border border-white/15 bg-black/40 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+        <section className="w-full max-w-[620px] rounded-2xl border border-white/15 bg-black/40 p-4 sm:rounded-3xl sm:p-8 shadow-2xl backdrop-blur-xl">
           {/* SUCCESS MODAL / SCREEN */}
           {registrationSuccess ? (
             <div className="py-6 text-center animate-in fade-in zoom-in-95 duration-300">
@@ -372,21 +372,21 @@ const SignUp = () => {
 
               {/* DETAILS SUMMARY BOX */}
               <div className="mt-6 rounded-2xl border border-white/15 bg-white/5 p-4 text-left text-xs space-y-2">
-                <div className="flex justify-between border-b border-white/10 pb-2">
+                <div className="flex flex-col gap-1 border-b border-white/10 pb-2 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-white/60">Selected Society:</span>
-                  <span className="font-bold text-emerald-400">{registrationSuccess.society} ({registrationSuccess.societyCode})</span>
+                  <span className="break-words font-bold text-emerald-400 sm:text-right">{registrationSuccess.society} ({registrationSuccess.societyCode})</span>
                 </div>
-                <div className="flex justify-between border-b border-white/10 pb-2">
+                <div className="flex flex-col gap-1 border-b border-white/10 pb-2 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-white/60">{registrationSuccess.role === 'authority' ? 'Authority Role:' : 'Residence Details:'}</span>
                   <span className="font-semibold text-white">
                     {registrationSuccess.role === 'authority' ? registrationSuccess.designation : `${registrationSuccess.block} - ${registrationSuccess.unit}`}
                   </span>
                 </div>
-                <div className="flex justify-between border-b border-white/10 pb-2">
+                <div className="flex flex-col gap-1 border-b border-white/10 pb-2 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-white/60">Registered Email:</span>
-                  <span className="font-mono text-white/80">{registrationSuccess.email}</span>
+                  <span className="break-all font-mono text-white/80 sm:text-right">{registrationSuccess.email}</span>
                 </div>
-                <div className="flex justify-between pt-1">
+                <div className="flex flex-col gap-1 pt-1 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-white/60">Status:</span>
                   <span className="flex items-center gap-1 font-bold text-amber-300">
                     <Clock size={13} />
@@ -432,7 +432,7 @@ const SignUp = () => {
                 </div>
 
                 {/* STEP PILLS NAVIGATOR */}
-                <div className="mt-4 grid grid-cols-2 gap-2.5">
+                <div className="mt-4 grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2">
                   <button
                     type="button"
                     onClick={() => setCurrentStep(1)}
@@ -497,7 +497,7 @@ const SignUp = () => {
                       <label className="block text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1.5">
                         Select Account Type *
                       </label>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
                         <button
                           type="button"
                           onClick={() => {

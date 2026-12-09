@@ -294,9 +294,9 @@ export default function LostFound() {
     <div className="space-y-8 pb-16">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-[999] flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-slate-900/95 px-5 py-3.5 text-sm font-semibold text-white shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-4">
+        <div className="fixed bottom-24 right-4 z-[999] flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border border-emerald-500/30 bg-slate-900/95 px-4 py-3.5 text-sm font-semibold text-white shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 md:bottom-6 md:right-6 md:px-5">
           <Sparkles className="h-5 w-5 text-emerald-400 shrink-0" />
-          <span>{toastMessage}</span>
+          <span className="break-words">{toastMessage}</span>
         </div>
       )}
 
@@ -1431,7 +1431,7 @@ export default function LostFound() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                     Contact Phone *

@@ -674,6 +674,19 @@ const reserveFundBalance =
             </div>
           </div>
 
+            {/* Collections Table */}
+            <Card className="p-0 overflow-hidden border-slate-200 dark:border-slate-800">
+              <div className="overflow-x-auto">
+                <table className="min-w-[720px] w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                      <th className="py-3 px-4 font-bold">Resident / Unit</th>
+                      <th className="py-3 px-4 font-bold">Amount</th>
+                      <th className="py-3 px-4 font-bold">Status</th>
+                      <th className="py-3 px-4 font-bold">Payment Method</th>
+                      <th className="py-3 px-4 font-bold">Receipt ID</th>
+                      <th className="py-3 px-4 font-bold">Date Paid</th>
+                      <th className="py-3 px-4 font-bold text-right">Actions</th>
           {/* Maintenance table */}
           <Card className="p-0 overflow-hidden border-slate-200 dark:border-slate-800">
             <div className="overflow-x-auto">
@@ -888,6 +901,19 @@ const reserveFundBalance =
             </div>
           </div>
 
+            {/* Expenses Table */}
+            <Card className="p-0 overflow-hidden border-slate-200 dark:border-slate-800">
+              <div className="overflow-x-auto">
+                <table className="min-w-[720px] w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                      <th className="py-3 px-4 font-bold">Category & Vendor</th>
+                      <th className="py-3 px-4 font-bold">Invoice #</th>
+                      <th className="py-3 px-4 font-bold">Amount</th>
+                      <th className="py-3 px-4 font-bold">Status</th>
+                      <th className="py-3 px-4 font-bold">Payment Method</th>
+                      <th className="py-3 px-4 font-bold">Date Paid</th>
+                      <th className="py-3 px-4 font-bold text-right">Actions</th>
           {/* Expenses table */}
           <Card className="p-0 overflow-hidden border-slate-200 dark:border-slate-800">
             <div className="overflow-x-auto">
@@ -1410,7 +1436,7 @@ const reserveFundBalance =
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Apartment / Unit *
@@ -1541,7 +1567,7 @@ const reserveFundBalance =
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Expenditure Category
@@ -1586,7 +1612,7 @@ const reserveFundBalance =
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Invoice / Bill Number

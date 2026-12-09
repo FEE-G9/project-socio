@@ -67,7 +67,7 @@ export default function GroupChat() {
       </button>
 
       {open && (
-        <div className="fixed bottom-[212px] right-4 z-50 flex h-[480px] w-96 max-h-[calc(100vh-14rem)] max-w-[calc(100vw-2rem)] flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl transition-all dark:border-slate-800 dark:bg-slate-900 sm:bottom-36 sm:right-6">
+        <div className="fixed bottom-[212px] right-4 z-50 flex h-[min(480px,calc(100dvh-14rem))] w-96 max-w-[calc(100vw-2rem)] flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl transition-all dark:border-slate-800 dark:bg-slate-900 sm:bottom-36 sm:right-6">
           <div className="flex items-center justify-between rounded-t-2xl border-b border-slate-200 bg-purple-600 px-4 py-3 text-white dark:border-slate-800">
             <div className="flex items-center gap-2">
               <MessageSquare size={18} />

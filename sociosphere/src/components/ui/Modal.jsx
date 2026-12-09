@@ -48,7 +48,7 @@ const Modal = ({
           w-full
           ${sizes[size] || sizes.md}
           my-auto
-          max-h-[85vh] sm:max-h-[90vh]
+          max-h-[85dvh] sm:max-h-[90dvh]
           flex flex-col
           rounded-2xl sm:rounded-3xl
           border border-slate-200

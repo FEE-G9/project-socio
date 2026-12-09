@@ -60,7 +60,6 @@ function Login() {
     if (authenticatedUser.role === "authority") {
       navigate("/authority/home");
     } else {
-      sessionStorage.setItem("sociosphere_show_welcome", "true");
       navigate("/citizen/home");
     }
   };
