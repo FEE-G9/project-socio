@@ -31,10 +31,16 @@ export function createSocioBotHandler({ apiKey, model = "gemini-3.5-flash-lite",
 
     try {
       let body = "";
-      for await (const chunk of req) {
-        body += chunk.toString();
-        if (Buffer.byteLength(body) > 80000) return send(res, 413, { error: "Request too large" });
+      // Vercel parses the body into req.body; the Vite server leaves it as a stream.
+      if (req.body !== undefined) {
+        body = typeof req.body === "string" || Buffer.isBuffer(req.body) ? req.body.toString() : JSON.stringify(req.body);
+      } else {
+        for await (const chunk of req) {
+          body += chunk.toString();
+          if (Buffer.byteLength(body) > 80000) break;
+        }
       }
+      if (Buffer.byteLength(body) > 80000) return send(res, 413, { error: "Request too large" });
       const input = JSON.parse(body);
       if (typeof input.question !== "string" || !input.question.trim() || input.question.length > 500 || !input.context || typeof input.context !== "object" || Array.isArray(input.context)) {
         return send(res, 400, { error: "Invalid request" });

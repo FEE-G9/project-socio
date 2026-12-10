@@ -1,8 +1,13 @@
 import { useState } from "react";
-import { Shield, ArrowRight, AlertTriangle, ShieldAlert } from "lucide-react";
+import { Shield, ArrowRight, AlertTriangle, ShieldAlert, Sparkles } from "lucide-react";
 import "./landing.css";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../../context/LanguageContext";
+
+const TEAM_MEMBERS = ["Ekjyot", "Vansh", "Tamanna", "Miljot"];
+// Repeated so that one half of the track is wider than even very large screens.
+const MARQUEE_NAMES = Array(4).fill(TEAM_MEMBERS).flat();
+
 export default function Landing() {
   const [selectedFeature, setSelectedFeature] = useState("issues");
   const { language, setLanguage, languages } = useLanguage();
@@ -279,6 +284,29 @@ export default function Landing() {
   </div>
 
 </section>
+
+      {/* TEAM MARQUEE */}
+      <footer className="team-marquee" aria-label={`Built by ${TEAM_MEMBERS.join(", ")}`}>
+        <p className="team-marquee-label" aria-hidden="true">
+          Crafted with care by
+        </p>
+
+        <div className="team-marquee-window" aria-hidden="true">
+          <div className="team-marquee-track">
+            {/* Two identical halves make the loop seamless */}
+            {[0, 1].map((half) => (
+              <ul className="team-marquee-group" key={half}>
+                {MARQUEE_NAMES.map((name, index) => (
+                  <li className="team-marquee-item" key={index}>
+                    <span className="team-marquee-name">{name}</span>
+                    <Sparkles className="team-marquee-star" size={20} />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      </footer>
 
     </div>
   );
