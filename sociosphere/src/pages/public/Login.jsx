@@ -255,11 +255,11 @@ function Login() {
               </button>
               <button
                 type="button"
-                onClick={() => handleQuickLogin("aarav@sociosphere.io", "Aarav@402!")}
+                onClick={() => handleQuickLogin("tamanna@sociosphere.io", "Tamanna@402!")}
                 className="rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 p-2 text-center text-blue-300 font-medium transition truncate text-[11px]"
-                title="Resident: Aarav Sharma (Pass: Aarav@402!)"
+                title="Resident: Tamanna (Pass: Tamanna@402!)"
               >
-                Res: Aarav
+                Res: Tamanna
               </button>
             </div>
           </div>

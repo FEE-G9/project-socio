@@ -107,9 +107,9 @@ export const DEFAULT_USERS = [
   },
   {
     id: 'gc-res-1',
-    name: 'Aarav Sharma',
-    email: 'aarav@sociosphere.io',
-    password: 'Aarav@402!',
+    name: 'Tamanna',
+    email: 'tamanna@sociosphere.io',
+    password: 'Tamanna@402!',
     age: 29,
     gender: 'Male',
     society: 'Gandhi Colony',

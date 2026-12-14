@@ -17,8 +17,8 @@ export const AlertProvider = ({ children }) => {
     return [
       {
         id: 'SOS-901',
-        residentName: 'Aarav Sharma',
-        senderName: 'Aarav Sharma',
+        residentName: 'Tamanna',
+        senderName: 'Tamanna',
         unit: 'Block B - Flat 402',
         residence: 'Flat 402',
         block: 'Block B',

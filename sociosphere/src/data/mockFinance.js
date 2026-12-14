@@ -6,7 +6,7 @@ const SEED_FEES_GC = [
   { id: 'TXN-gc-admin-1', userId: 'gc-admin-1', name: 'Vansh Goyal', unit: 'Block A - Flat 707', amount: 7000, status: 'Paid', date: '2026-10-01', method: 'Online UPI', receiptNo: 'REC-2026-707' },
   { id: 'TXN-gc-mem-2', userId: 'gc-mem-2', name: 'Rajesh Khanna', unit: 'Block A - Flat 601', amount: 7000, status: 'Paid', date: '2026-10-02', method: 'Net Banking', receiptNo: 'REC-2026-601' },
   { id: 'TXN-gc-mem-3', userId: 'gc-mem-3', name: 'Meenakshi Sundaram', unit: 'Block C - Flat 302', amount: 7000, status: 'Paid', date: '2026-10-03', method: 'Online UPI', receiptNo: 'REC-2026-302' },
-  { id: 'TXN-gc-res-1', userId: 'gc-res-1', name: 'Aarav Sharma', unit: 'Block B - Flat 402', amount: 7000, status: 'Paid', date: '2026-10-03', method: 'Net Banking', receiptNo: 'REC-2026-402' },
+  { id: 'TXN-gc-res-1', userId: 'gc-res-1', name: 'Tamanna', unit: 'Block B - Flat 402', amount: 7000, status: 'Paid', date: '2026-10-03', method: 'Net Banking', receiptNo: 'REC-2026-402' },
   { id: 'TXN-gc-res-2', userId: 'gc-res-2', name: 'Priya Patel', unit: 'Block A - Flat 304', amount: 7000, status: 'Paid', date: '2026-10-05', method: 'Online UPI', receiptNo: 'REC-2026-304' },
   { id: 'TXN-gc-res-3', userId: 'gc-res-3', name: 'Rohan Verma', unit: 'Block C - Flat 105', amount: 7000, status: 'Overdue', date: '2026-09-01', method: 'Pending', receiptNo: null },
   { id: 'TXN-gc-res-4', userId: 'gc-res-4', name: 'Ananya Iyer', unit: 'Block B - Flat 201', amount: 7000, status: 'Paid', date: '2026-10-04', method: 'Credit Card', receiptNo: 'REC-2026-201' },

@@ -12,8 +12,8 @@ export const INITIAL_ISSUES = [
     colony: 'Gandhi Colony',
     communityName: 'Gandhi Colony',
     communityId: 'colony-gandhi',
-    reportedBy: 'Aarav Sharma',
-    reportedByEmail: 'aarav.sharma@gmail.com',
+    reportedBy: 'Tamanna',
+    reportedByEmail: 'tamanna@gmail.com',
     reporterAvatar:
       'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
     createdAt: '2026-09-05T09:30:00Z',
@@ -24,7 +24,7 @@ export const INITIAL_ISSUES = [
     image:
       'https://images.unsplash.com/photo-1541888946425-d0fbb186a5b3?auto=format&fit=crop&w=800&q=80',
     upvotes: 42,
-    upvotedBy: ['aarav.sharma@gmail.com', 'priya.p@sociosphere.io'],
+    upvotedBy: ['tamanna@gmail.com', 'priya.p@sociosphere.io'],
     aiAnalysis: {
       categoryDetected: 'Infrastructure / Plumbing Failure',
       severityScore: 88,
@@ -38,7 +38,7 @@ export const INITIAL_ISSUES = [
       {
         step: 'Reported',
         date: '2026-09-05 09:30 AM',
-        note: 'Issue submitted by Aarav Sharma with geotagged photo evidence in Gandhi Colony.'
+        note: 'Issue submitted by Tamanna with geotagged photo evidence in Gandhi Colony.'
       },
       {
         step: 'AI Classified',
@@ -294,8 +294,8 @@ export const INITIAL_ISSUES = [
     colony: 'Gandhi Colony',
     communityName: 'Gandhi Colony',
     communityId: 'colony-gandhi',
-    reportedBy: 'Aarav Sharma',
-    reportedByEmail: 'aarav.sharma@gmail.com',
+    reportedBy: 'Tamanna',
+    reportedByEmail: 'tamanna@gmail.com',
     reporterAvatar:
       'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
     createdAt: '2026-09-06T23:15:00Z',
@@ -306,7 +306,7 @@ export const INITIAL_ISSUES = [
     image:
       'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=800&q=80',
     upvotes: 35,
-    upvotedBy: ['aarav.sharma@gmail.com'],
+    upvotedBy: ['tamanna@gmail.com'],
     aiAnalysis: {
       categoryDetected: 'Security Threat / Vandalism',
       severityScore: 92,
