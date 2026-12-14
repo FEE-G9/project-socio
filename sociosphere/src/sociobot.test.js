@@ -1,7 +1,7 @@
-import test from "node:test";
+import {test} from "vitest";
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
-import { createSocioBotHandler } from "./sociobot.js";
+import { createSocioBotHandler } from "../server/sociobot.js";
 
 async function request(handler, body, options = {}) {
   const req = Readable.from([JSON.stringify(body)]);
