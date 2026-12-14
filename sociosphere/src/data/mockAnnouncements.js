@@ -66,16 +66,39 @@ export const saveAnnouncements = (announcements) => {
 export const addAnnouncement = (newAnnouncement) => {
   const announcements = getAnnouncements();
   const id = `ann-${Date.now()}`;
+  const socName = newAnnouncement.society || newAnnouncement.communityName || 'Gandhi Colony';
+  const socCode = newAnnouncement.societyCode || (
+    socName === 'Gandhi Colony' ? 'GC-101' :
+    socName === 'Shayam Nagar' ? 'SN-202' :
+    socName === 'Dalima Vihar' ? 'DV-303' : ''
+  );
+  const colId = newAnnouncement.colonyId || (
+    socCode === 'GC-101' ? 'colony-gandhi' :
+    socCode === 'SN-202' ? 'colony-shayam' :
+    socCode === 'DV-303' ? 'colony-dalima' : ''
+  );
+
   const announcementWithDefaults = {
     id,
     date: new Date().toISOString(),
-    society: 'Gandhi Colony',
-    societyCode: 'GC-101',
-    colonyId: 'colony-gandhi',
-    ...newAnnouncement
+    society: socName,
+    communityName: socName,
+    societyCode: socCode,
+    colonyId: colId,
+    ...newAnnouncement,
+    colonyId: newAnnouncement.colonyId || colId,
+    societyCode: newAnnouncement.societyCode || socCode,
+    communityName: newAnnouncement.communityName || socName,
   };
 
   const updated = [announcementWithDefaults, ...announcements];
   saveAnnouncements(updated);
   return announcementWithDefaults;
+};
+
+export const deleteAnnouncement = (id) => {
+  const announcements = getAnnouncements();
+  const updated = announcements.filter(item => item.id !== id);
+  saveAnnouncements(updated);
+  return updated;
 };

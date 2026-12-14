@@ -13,6 +13,7 @@ import { useAuth } from "../../context/AuthContext";
 import { getIssues, saveIssues } from "../../data/mockIssues";
 import { deleteCrime, getCrimes } from "../../data/mockCrimes";
 import { getAnnouncements } from "../../data/mockAnnouncements";
+import { belongsToSociety } from "../../utils/events";
 
 import {
   Shield,
@@ -132,15 +133,18 @@ export default function Home() {
       try {
         const all = getAnnouncements() || [];
         const userColonyId = user?.communityId || user?.colonyId;
-        const userColonyName = (user?.communityName || "").trim().toLowerCase();
+        const userColonyName = (user?.society || user?.communityName || "").trim().toLowerCase();
+        const userSocietyCode = (user?.societyCode || "").trim().toLowerCase();
 
         const matching = all.filter((item) => {
           if (!item) return false;
           const itemColonyId = item.colonyId;
-          const itemColonyName = (item.communityName || item.colonyName || "").trim().toLowerCase();
+          const itemColonyName = (item.society || item.communityName || item.colonyName || item.colony || "").trim().toLowerCase();
+          const itemSocCode = (item.societyCode || "").trim().toLowerCase();
+          if (userSocietyCode && itemSocCode && itemSocCode === userSocietyCode) return true;
           if (userColonyId && itemColonyId && itemColonyId === userColonyId) return true;
           if (userColonyName && itemColonyName && itemColonyName === userColonyName) return true;
-          if (!itemColonyId && !itemColonyName) return true;
+          if (!itemColonyId && !itemColonyName && !itemSocCode) return true;
           return false;
         });
 
@@ -1430,27 +1434,42 @@ export default function Home() {
         =================================================== */}
 
 <section className="community-overview mt-10">
-          <div
-            className="overview-card"
-            onClick={() => navigate("/citizen/events")}
-            title="View Upcoming Colony Events"
-          >
-            <div className="overview-icon">
-              <Calendar size={20} />
-            </div>
+          {(() => {
+            const userSoc = user?.society || user?.communityName || "Gandhi Colony";
+            const userSocCode = user?.societyCode || (userSoc === "Gandhi Colony" ? "GC-101" : userSoc === "Shayam Nagar" ? "SN-202" : userSoc === "Dalima Vihar" ? "DV-303" : "");
+            const liveEvents = colonyAnnouncements
+              .filter((a) => a && a.category === "Event" && belongsToSociety(a, userSoc, userSocCode))
+              .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+            const nextEvent = liveEvents.find((e) => new Date(e.endDate || e.date).getTime() >= Date.now()) || liveEvents[0];
 
-            <div>
-              <span>UPCOMING EVENTS</span>
+            return (
+              <div
+                className="overview-card"
+                onClick={() => navigate("/citizen/events")}
+                title="View Upcoming Colony Events"
+              >
+                <div className="overview-icon">
+                  <Calendar size={20} />
+                </div>
 
-              <strong>
-                Holi Milan & Spring Carnival
-              </strong>
+                <div>
+                  <span>
+                    {liveEvents.length > 0 ? `UPCOMING EVENTS (${liveEvents.length})` : "UPCOMING EVENTS"}
+                  </span>
 
-              <p>
-                Tomorrow • 10:00 AM • Open Amphitheatre
-              </p>
-            </div>
-          </div>
+                  <strong>
+                    {nextEvent ? nextEvent.title : "No Upcoming Events"}
+                  </strong>
+
+                  <p>
+                    {nextEvent
+                      ? `${new Date(nextEvent.date).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}${nextEvent.location ? ` • ${nextEvent.location}` : ""}`
+                      : "Check the Events tab for new community schedules"}
+                  </p>
+                </div>
+              </div>
+            );
+          })()}
 
           <div
             className="overview-card"
