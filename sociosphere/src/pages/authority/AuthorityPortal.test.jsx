@@ -4,6 +4,8 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Members from './Members';
 import ManageEmergency from './ManageEmergency';
+import ManageEvents from './ManageEvents';
+import Announcements from '../citizen/Announcements';
 import AdminSOSReceiver from '../../components/ui/AdminSOSReceiver';
 import { AlertProvider, useAlert } from '../../context/AlertContext';
 
@@ -154,5 +156,33 @@ describe('Member 4 Emergency Command & SOS Lifecycle (AdminSOSReceiver + ManageE
 
     expect(screen.queryByText('Priya Patel')).not.toBeInTheDocument();
     expect(screen.getByText(/All Quiet on Society Campus/i)).toBeInTheDocument();
+  });
+});
+
+describe('Member 4 Manage Events <-> Resident Events Sync', () => {
+  it('publishes an event via ManageEvents and displays it live on Resident Events page', () => {
+    render(
+      <MemoryRouter>
+        <ManageEvents />
+        <Announcements eventsOnly />
+      </MemoryRouter>
+    );
+
+    // 1. Apply Quick Template in Admin ManageEvents and publish
+    fireEvent.click(screen.getByRole('button', { name: /Morning Yoga Camp/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Publish event/i }));
+
+    expect(
+      screen.getByText(/Event published for your community/i)
+    ).toBeInTheDocument();
+
+    // 2. Same event appears immediately in BOTH ManageEvents and Resident Events view
+    const matches = screen.getAllByText('Community Sunrise Yoga & Wellness Session');
+    expect(matches.length).toBeGreaterThanOrEqual(2);
+
+    // 3. Resident registers on the Citizen Events side -> registration updates Admin counter
+    fireEvent.click(screen.getByRole('button', { name: /Register \/ volunteer/i }));
+    expect(screen.getByRole('button', { name: /Registered/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /View Attendees \(1\)/i })).toBeInTheDocument();
   });
 });
